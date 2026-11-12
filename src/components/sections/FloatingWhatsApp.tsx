@@ -105,12 +105,11 @@ export default function FloatingWhatsApp() {
           </div>
 
           {/* Quick status bar */}
-          <div className="px-4 py-2 bg-slate-100 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="px-4 py-2 bg-slate-100 border-t border-slate-200/60 flex items-center justify-start text-[11px] text-slate-500">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               متاحون للرد السريع عبر الواتساب
             </span>
-            <span>مصر والسعودية 🇪🇬 🇸🇦</span>
           </div>
         </div>
       )}

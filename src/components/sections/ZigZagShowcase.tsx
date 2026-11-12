@@ -536,15 +536,15 @@ export default function ZigZagShowcase() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">يدعم الشغل بالباركود والاسكانر</span>
+                  <span className="truncate">يدعم الشغل بالباركود</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">تقدر تعمل عرض سعر وتحوله لفاتورة</span>
+                  <span className="truncate">تحويل عرض سعر لفاتورة</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">مع وجود اختصارات تسرع شغلك</span>
+                  <span className="truncate">اختصارات في الكبيورد</span>
                 </div>
               </div>
             </div>

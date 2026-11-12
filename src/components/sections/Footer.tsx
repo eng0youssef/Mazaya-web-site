@@ -146,9 +146,7 @@ export default function Footer() {
             جميع الحقوق محفوظة © {new Date().getFullYear()} <strong>شركة مزايا للبرمجيات</strong>.
           </div>
           <div className="flex items-center gap-4 text-slate-600">
-            <span>جمهورية مصر العربية 🇪🇬</span>
-            <span>•</span>
-            <span>المملكة العربية السعودية 🇸🇦</span>
+            <span>جمهورية مصر العربية</span>
           </div>
         </div>
 
