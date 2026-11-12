@@ -482,7 +482,7 @@ export default function ZigZagShowcase() {
                   كاشير سريع ميعطلش شغلك في وقت الزحمة
                 </h3>
                 <p className="text-slate-600 text-xs leading-relaxed">
-                  امسح الباركود، حط الكمية، واطبع الإيصال في أجزاء من الثانية دون أي تهنيج.
+                  امسح الباركود، حط الكمية، واطبع الإيصال في أجزاء من الثانية منغير أي تهنيج.
                 </p>
               </div>
 
@@ -532,19 +532,19 @@ export default function ZigZagShowcase() {
               <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-700 bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">طابعات حرارية و A4</span>
+                  <span className="truncate">يدعم طابعات ريسيت و A4</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">موازين باركود إلكترونية</span>
+                  <span className="truncate">يدعم الشغل بالباركود والاسكانر</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">تعليق الفواتير السريع</span>
+                  <span className="truncate">تقدر تعمل عرض سعر وتحوله لفاتورة</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">تقفيل وردية وجرد الدرج</span>
+                  <span className="truncate">مع وجود اختصارات تسرع شغلك</span>
                 </div>
               </div>
             </div>
@@ -564,7 +564,7 @@ export default function ZigZagShowcase() {
               <div className="flex items-center justify-between pb-1">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[#946c00] text-[11px] font-extrabold border border-amber-200">
                   <Boxes className="w-3.5 h-3.5 text-[#0A507A]" />
-                  <span>رقابة وجرد مخازن صارم</span>
+                  <span>رقابة وجرد مخازن</span>
                 </span>
                 <span className="text-[11px] font-mono tabular-nums font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
                   2 / 3
@@ -577,7 +577,7 @@ export default function ZigZagShowcase() {
                   سيطرة كاملة على مخازنك ومنع العجز والسرقة
                 </h3>
                 <p className="text-slate-600 text-xs leading-relaxed">
-                  تتبع حركة كل صنف بالثانية، الرصيد الفعلي في كل فرع، وتكلفة الشراء لحماية رأس مالك.
+                  تتبع حركة كل صنف بدقة، الرصيد الفعلي في كل فرع، وتكلفة الشراء والمتوسط.
                 </p>
               </div>
 
@@ -643,7 +643,7 @@ export default function ZigZagShowcase() {
               <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-700 bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">تتبع تاريخ القطعة بالثانية</span>
+                  <span className="truncate">تتبع تاريخ القطعة بدقة</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
@@ -655,7 +655,7 @@ export default function ZigZagShowcase() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                  <span className="truncate">جرد سنوي ودوري بالباركود</span>
+                  <span className="truncate">جرد سنوي ودوري</span>
                 </div>
               </div>
             </div>
