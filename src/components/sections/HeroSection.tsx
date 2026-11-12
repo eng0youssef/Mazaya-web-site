@@ -118,7 +118,7 @@ export default function HeroSection() {
                   value={metric.value}
                   duration={3500}
                   delay={300 + idx * 80}
-                  className="text-2xl sm:text-3xl font-extrabold text-[#0A507A]"
+                  className="text-2xl sm:text-3xl font-extrabold text-[#0A507A] tabular-nums"
                 />
                 <span className="text-xs sm:text-sm font-bold text-slate-800 mt-1">
                   {metric.label}

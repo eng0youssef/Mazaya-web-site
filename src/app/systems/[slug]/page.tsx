@@ -6,18 +6,13 @@ import {
   SYSTEM_MODULES, 
   VIDEO_TUTORIALS, 
   COMPANY_INFO, 
-  SystemModule,
   VideoTutorial
 } from "@/data/mazaya-data";
 import SystemRelatedVideos from "@/components/sections/SystemRelatedVideos";
 import { 
   ArrowLeft, 
-  ArrowRight,
   CheckCircle2, 
-  Play, 
   Sparkles, 
-  PhoneCall, 
-  ShieldCheck, 
   TrendingUp,
   ScanLine,
   Printer,
@@ -61,8 +56,7 @@ import {
   Palmtree,
   Bike,
   Layers,
-  Barcode,
-  Globe
+  Barcode
 } from "lucide-react";
 
 interface PageProps {
@@ -293,7 +287,7 @@ export default function SystemDetailPage({ params }: PageProps) {
             <div data-aos="fade-up" className="lg:col-span-7 space-y-5">
               
               <div className="flex items-center gap-2.5">
-                <span className="px-3 py-1 rounded-lg bg-[#0A507A] text-white font-mono font-bold text-xs shadow-soft">
+                <span className="px-3 py-1 rounded-lg bg-[#0A507A] text-white font-mono tabular-nums font-bold text-xs shadow-soft">
                   {currentModule.number}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#F2C12E]/15 text-[#946c00] font-bold text-xs border border-[#F2C12E]/30">
@@ -312,10 +306,11 @@ export default function SystemDetailPage({ params }: PageProps) {
               {/* CTAs */}
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/#lead-capture"
-                  className="px-6 py-3.5 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-sm shadow-navy transition-all"
+                  href={`/?system=${currentModule.slug}#lead-capture`}
+                  className="px-6 py-3.5 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-sm shadow-navy transition-all inline-flex items-center gap-2"
                 >
-                  اطلب تجربة نظام {currentModule.title}
+                  <span>اطلب تجربة نظام {currentModule.title}</span>
+                  <ArrowLeft className="w-4 h-4 text-[#F2C12E]" />
                 </Link>
                 <a
                   href={`https://wa.me/${COMPANY_INFO.whatsapp.sales}?text=${encodeURIComponent(
@@ -350,7 +345,7 @@ export default function SystemDetailPage({ params }: PageProps) {
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                   <span>دعم فني وتدريب مجاني عند الاستلام</span>
-                  <span className="font-bold text-emerald-600">ضمان 100%</span>
+                  <span className="font-bold text-emerald-600 tabular-nums">ضمان 100%</span>
                 </div>
               </div>
             </div>
@@ -529,6 +524,7 @@ export default function SystemDetailPage({ params }: PageProps) {
       {/* Related Video Tutorials (Interactive with modal) */}
       <SystemRelatedVideos
         moduleTitle={currentModule.title}
+        moduleSlug={currentModule.slug}
         videos={relatedVideos}
       />
 
@@ -543,7 +539,7 @@ export default function SystemDetailPage({ params }: PageProps) {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/#lead-capture"
+              href={`/?system=${currentModule.slug}#lead-capture`}
               className="px-7 py-3.5 rounded-xl bg-[#F2C12E] hover:bg-[#DEAA20] text-slate-900 font-bold text-sm shadow-gold transition"
             >
               احجز موعد تجربة البرنامج الآن

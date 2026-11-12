@@ -36,6 +36,7 @@ const iconMap: Record<string, React.ReactNode> = {
 export default function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const menuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -80,10 +81,30 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
+
+      if (pathname !== "/") {
+        setActiveSection("");
+        return;
+      }
+
+      const sectionIds = ["systems", "ready-vs-custom", "support-hub", "faq"];
+      let current = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160 && rect.bottom >= 160) {
+            current = id;
+            break;
+          }
+        }
+      }
+      setActiveSection(current);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -142,9 +163,9 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setIsMegaMenuOpen((prev) => !prev)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition ${
-                  isMegaMenuOpen
-                    ? "bg-[#0A507A]/10 text-[#0A507A]"
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                  isMegaMenuOpen || activeSection === "systems" || pathname.startsWith("/systems")
+                    ? "bg-[#0A507A]/10 text-[#0A507A] font-bold"
                     : "text-slate-700 hover:text-[#0A507A] hover:bg-slate-50"
                 }`}
               >
@@ -191,7 +212,7 @@ export default function Navbar() {
                             <span className="text-xs font-bold text-slate-900 group-hover:text-[#0A507A] transition truncate">
                               {module.title}
                             </span>
-                            <span className="text-[10px] font-mono text-slate-400 group-hover:text-[#F2C12E] transition">
+                            <span className="text-[10px] font-mono tabular-nums text-slate-400 group-hover:text-[#F2C12E] transition">
                               {module.number}
                             </span>
                           </div>
@@ -223,7 +244,11 @@ export default function Navbar() {
 
             <Link
               href="/#ready-vs-custom"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-[#0A507A] hover:bg-slate-50 transition"
+              className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${
+                activeSection === "ready-vs-custom"
+                  ? "text-[#0A507A] bg-[#0A507A]/10 font-bold"
+                  : "text-slate-700 hover:text-[#0A507A] hover:bg-slate-50"
+              }`}
             >
               أنظمة مفصلة خصيصاً
             </Link>
@@ -241,14 +266,22 @@ export default function Navbar() {
 
             <Link
               href="/#support-hub"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-[#0A507A] hover:bg-slate-50 transition"
+              className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${
+                activeSection === "support-hub"
+                  ? "text-[#0A507A] bg-[#0A507A]/10 font-bold"
+                  : "text-slate-700 hover:text-[#0A507A] hover:bg-slate-50"
+              }`}
             >
               الدعم الفني
             </Link>
 
             <Link
               href="/#faq"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-[#0A507A] hover:bg-slate-50 transition"
+              className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${
+                activeSection === "faq"
+                  ? "text-[#0A507A] bg-[#0A507A]/10 font-bold"
+                  : "text-slate-700 hover:text-[#0A507A] hover:bg-slate-50"
+              }`}
             >
               الأسئلة الشائعة
             </Link>
@@ -266,7 +299,7 @@ export default function Navbar() {
               </div>
               <div className="flex flex-col text-start">
                 <span className="text-[10px] text-slate-400 font-normal">المبيعات</span>
-                <span dir="ltr" className="font-bold text-slate-800">{COMPANY_INFO.phones.formattedSales}</span>
+                <span dir="ltr" className="font-bold text-slate-800 tabular-nums">{COMPANY_INFO.phones.formattedSales}</span>
               </div>
             </a>
 
@@ -326,7 +359,7 @@ export default function Navbar() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 text-xs font-bold text-slate-800 hover:bg-[#F0F7FB] hover:text-[#0A507A] active:scale-[0.98] border border-slate-100 transition"
                   >
-                    <span className="text-[10px] text-[#F2C12E] font-mono font-extrabold">{module.number}</span>
+                    <span className="text-[10px] text-[#F2C12E] font-mono tabular-nums font-extrabold">{module.number}</span>
                     <span className="truncate">{module.title}</span>
                   </Link>
                 ))}
@@ -374,7 +407,7 @@ export default function Navbar() {
                 className="flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-100 active:scale-[0.98] text-slate-800 text-xs font-bold transition"
               >
                 <PhoneCall className="w-4 h-4 text-[#0A507A]" />
-                <span>اتصل بالمبيعات: <strong dir="ltr">{COMPANY_INFO.phones.formattedSales}</strong></span>
+                <span>اتصل بالمبيعات: <strong dir="ltr" className="tabular-nums">{COMPANY_INFO.phones.formattedSales}</strong></span>
               </a>
               <Link
                 href="/#lead-capture"

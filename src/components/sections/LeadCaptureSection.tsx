@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   CheckCircle2, 
   ShieldCheck, 
@@ -9,7 +9,8 @@ import {
   Clock, 
   AlertCircle, 
   ArrowLeft,
-  Loader2
+  Loader2,
+  MessageCircle
 } from "lucide-react";
 import { COMPANY_INFO, SYSTEM_MODULES } from "@/data/mazaya-data";
 
@@ -25,6 +26,8 @@ export default function LeadCaptureSection() {
     notes: "",
   });
 
+  const [isContextAutoSelected, setIsContextAutoSelected] = useState(false);
+
   const [errors, setErrors] = useState<{
     businessName?: string;
     contactName?: string;
@@ -36,6 +39,35 @@ export default function LeadCaptureSection() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Automatically detect ?system= query parameter or custom event from CTA buttons
+  useEffect(() => {
+    const applySystemParam = (sysSlug: string | null) => {
+      if (!sysSlug) return;
+      const isValidModule = SYSTEM_MODULES.some((m) => m.slug === sysSlug);
+      if (isValidModule || sysSlug === "custom") {
+        setFormData((prev) => ({ ...prev, systemInterest: sysSlug }));
+        setIsContextAutoSelected(true);
+      }
+    };
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      applySystemParam(params.get("system"));
+    }
+
+    const handleCustomSelect = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      if (customEvent.detail) {
+        applySystemParam(customEvent.detail);
+      }
+    };
+
+    window.addEventListener("mazaya:select-system", handleCustomSelect);
+    return () => {
+      window.removeEventListener("mazaya:select-system", handleCustomSelect);
+    };
+  }, []);
 
   const selectedModuleName = formData.systemInterest === "custom"
     ? "تفصيل وبرمجة سيستم مخصص (Custom ERP)"
@@ -153,6 +185,25 @@ export default function LeadCaptureSection() {
     }
   };
 
+  const handleDirectWhatsApp = () => {
+    const lines = [
+      `أهلاً شركة مزايا للبرمجيات، أرغب في طلب نسخة تجريبية ومعرفة التفاصيل:`,
+      `• النظام المطلوب: ${selectedModuleName}`,
+      formData.businessName.trim() ? `• اسم المنشأة: ${formData.businessName.trim()}` : null,
+      formData.contactName.trim() ? `• اسم المسؤول: ${formData.contactName.trim()}` : null,
+      formData.activity.trim() ? `• النشاط: ${formData.activity.trim()}` : null,
+      formData.address.trim() ? `• العنوان: ${formData.address.trim()}` : null,
+      formData.phone.trim() ? `• الهاتف: ${formData.phone.trim()}` : null,
+      `• عدد الفروع: ${formData.branchesCount}`,
+      formData.notes.trim() ? `• ملاحظات: ${formData.notes.trim()}` : null,
+    ].filter(Boolean);
+
+    const waUrl = `https://wa.me/${COMPANY_INFO.whatsapp.sales}?text=${encodeURIComponent(
+      lines.join("\n")
+    )}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <section id="lead-capture" className="py-16 lg:py-24 bg-[#F8FAFC] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -202,7 +253,7 @@ export default function LeadCaptureSection() {
                 <span className="text-xs text-slate-500 block">أو اتصل بقسم المبيعات مباشرة:</span>
                 <a
                   href={`tel:${COMPANY_INFO.phones.sales}`}
-                  className="font-bold text-slate-900 hover:text-[#0A507A] text-sm"
+                  className="font-bold text-slate-900 hover:text-[#0A507A] text-sm tabular-nums"
                   dir="ltr"
                 >
                   {COMPANY_INFO.phones.formattedSales}
@@ -226,7 +277,7 @@ export default function LeadCaptureSection() {
                       تم استلام طلبك وإرساله لفريق المبيعات بنجاح!
                     </h3>
                     <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                      شكراً لثقتك في شركة مزايا للبرمجيات. تم تسجيل بيانات نشاطك بنجاح، وسيتواصل معك أحد مهندسينا هاتفياً على رقم ({formData.phone}) لشرح وتجربة السيستم.
+                      شكراً لثقتك في شركة مزايا للبرمجيات. تم تسجيل بيانات نشاطك لطلب (<strong>{selectedModuleName}</strong>)، وسيتواصل معك أحد مهندسينا هاتفياً على رقم (<span dir="ltr" className="font-mono tabular-nums">{formData.phone}</span>).
                     </p>
                   </div>
 
@@ -235,8 +286,17 @@ export default function LeadCaptureSection() {
                     <span>سيتواصل معك مهندس متخصص خلال 15 دقيقة</span>
                   </div>
 
-                  <div className="pt-3">
+                  <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                     <button
+                      type="button"
+                      onClick={handleDirectWhatsApp}
+                      className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shadow-soft inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <MessageCircle className="w-4 h-4 fill-white" />
+                      <span>تحدث مع المبيعات على واتساب الآن</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         setIsSubmitted(false);
                         setFormData({
@@ -251,7 +311,7 @@ export default function LeadCaptureSection() {
                         });
                         setErrors({});
                       }}
-                      className="px-7 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition shadow-xs"
+                      className="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition shadow-xs cursor-pointer"
                     >
                       إرسال طلب آخر
                     </button>
@@ -259,13 +319,21 @@ export default function LeadCaptureSection() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                  <div className="border-b border-slate-100 pb-4 mb-4">
-                    <h3 className="font-bold text-lg text-slate-900">
-                      طلب تجربة مجانية ومعرفة الأسعار
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      سجل بياناتك وسيصل إشعار فوري لمهندسي المبيعات والدعم الفني لمتابعتك.
-                    </p>
+                  <div className="border-b border-slate-100 pb-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-lg text-slate-900">
+                        طلب تجربة مجانية ومعرفة الأسعار
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        سجل بياناتك وسيصل إشعار فوري لمهندسي المبيعات والدعم الفني لمتابعتك.
+                      </p>
+                    </div>
+                    {isContextAutoSelected && (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0A507A]/10 text-[#0A507A] text-[11px] font-bold border border-[#0A507A]/20 w-fit">
+                        <Sparkles className="w-3.5 h-3.5 text-[#F2C12E]" />
+                        <span className="truncate max-w-[200px]">{selectedModuleName}</span>
+                      </span>
+                    )}
                   </div>
 
                   {/* General Validation Error Banner */}
@@ -386,7 +454,7 @@ export default function LeadCaptureSection() {
                         value={formData.phone}
                         onChange={(e) => handleInputChange("phone", normalizeDigits(e.target.value))}
                         placeholder="010XXXXXXXX"
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400 bg-white text-end font-mono ${
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400 bg-white text-end font-mono tabular-nums ${
                           errors.phone
                             ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 bg-rose-50/20"
                             : "border-slate-200 focus:border-[#0A507A] focus:ring-2 focus:ring-[#0A507A]/10"
@@ -406,15 +474,22 @@ export default function LeadCaptureSection() {
                       </label>
                       <select
                         value={formData.systemInterest}
-                        onChange={(e) => handleInputChange("systemInterest", e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0A507A] focus:ring-2 focus:ring-[#0A507A]/10 text-slate-800 bg-white"
+                        onChange={(e) => {
+                          handleInputChange("systemInterest", e.target.value);
+                          setIsContextAutoSelected(true);
+                        }}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:border-[#0A507A] focus:ring-2 focus:ring-[#0A507A]/10 text-slate-800 bg-white transition-all ${
+                          isContextAutoSelected
+                            ? "border-[#0A507A] bg-[#F0F7FB]/50 font-semibold"
+                            : "border-slate-200"
+                        }`}
                       >
                         {SYSTEM_MODULES.map((mod) => (
                           <option key={mod.slug} value={mod.slug}>
-                            {mod.title} — {mod.badge}
+                            {mod.title}
                           </option>
                         ))}
-                        <option value="custom">تفصيل وبرمجة سيستم مخصص (Custom ERP)</option>
+                        <option value="custom">تفصيل سيستم مخصص (Custom ERP)</option>
                       </select>
                     </div>
                   </div>
@@ -451,36 +526,38 @@ export default function LeadCaptureSection() {
                     </div>
                   </div>
 
-                  {/* Primary Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full py-3.5 rounded-xl bg-[#0A507A] hover:bg-[#06324D] active:scale-[0.98] text-white font-bold text-sm shadow-navy hover:shadow-lg transition-all flex items-center justify-center gap-2 border border-[#F2C12E]/30 disabled:opacity-75 disabled:cursor-not-allowed"
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin text-[#F2C12E]" />
-                        <span>جاري إرسال الطلب لتيليجرام وجوجل شيت...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>إرسال طلب الديمو المجاني الآن</span>
-                        <ArrowLeft className="w-4 h-4 text-[#F2C12E]" />
-                      </>
-                    )}
-                  </button>
+                  {/* Submit Button */}
+                  <div className="pt-1">
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full py-3.5 rounded-xl bg-[#0A507A] hover:bg-[#06324D] active:scale-[0.98] text-white font-bold text-sm shadow-navy hover:shadow-lg transition-all flex items-center justify-center gap-2 border border-[#F2C12E]/30 disabled:opacity-75 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-[#F2C12E]" />
+                          <span>جاري إرسال الطلب لتيليجرام وجوجل شيت...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>إرسال طلب الديمو المجاني الآن</span>
+                          <ArrowLeft className="w-4 h-4 text-[#F2C12E]" />
+                        </>
+                      )}
+                    </button>
+                  </div>
 
                   {/* Trust Micro-Features Grid */}
                   <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="text-emerald-700 font-bold text-xs flex items-center justify-center gap-1 mb-0.5">
+                      <div className="text-emerald-700 font-bold text-xs flex items-center justify-center gap-1 mb-0.5 tabular-nums">
                         <Clock className="w-3.5 h-3.5 text-emerald-600" />
                         <span>15 دقيقة</span>
                       </div>
                       <div className="text-[10px] text-slate-500">تواصل فوري وسريع</div>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="text-[#0A507A] font-bold text-xs flex items-center justify-center gap-1 mb-0.5">
+                      <div className="text-[#0A507A] font-bold text-xs flex items-center justify-center gap-1 mb-0.5 tabular-nums">
                         <Sparkles className="w-3.5 h-3.5 text-[#F2C12E]" />
                         <span>مجاني 100%</span>
                       </div>

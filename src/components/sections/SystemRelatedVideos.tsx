@@ -9,11 +9,13 @@ import VideoModal from "@/components/ui/VideoModal";
 
 interface SystemRelatedVideosProps {
   moduleTitle: string;
+  moduleSlug?: string;
   videos: VideoTutorial[];
 }
 
 export default function SystemRelatedVideos({
   moduleTitle,
+  moduleSlug = "mazaya-max",
   videos,
 }: SystemRelatedVideosProps) {
   const [selectedVideo, setSelectedVideo] = useState<VideoTutorial | null>(null);
@@ -97,7 +99,7 @@ export default function SystemRelatedVideos({
             </p>
             <div className="pt-2">
               <Link
-                href="/#lead-capture"
+                href={`/?system=${moduleSlug}#lead-capture`}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-xs shadow-soft transition"
               >
                 <span>طلب جلسة تدريب وديمو مباشر</span>

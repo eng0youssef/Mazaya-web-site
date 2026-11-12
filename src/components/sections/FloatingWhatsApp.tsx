@@ -18,16 +18,7 @@ export default function FloatingWhatsApp() {
 
   return (
     <div
-      className="select-none"
-      style={{
-        position: "fixed",
-        bottom: "24px",
-        right: "24px",
-        zIndex: 99999,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-end",
-      }}
+      className="select-none fixed bottom-4 end-4 sm:bottom-6 sm:end-6 z-[9000] flex flex-col items-end"
     >
       {/* Popover Card */}
       {isOpen && (
@@ -124,11 +115,11 @@ export default function FloatingWhatsApp() {
         </div>
       )}
 
-      {/* Main Trigger Button */}
+      {/* Main Trigger Button — Compact circular icon on mobile, full button with label on desktop */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="group relative flex items-center gap-2.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-full active:scale-95 text-white font-bold transition-all transform hover:scale-105 focus:outline-none cursor-pointer"
+        className="group relative flex items-center justify-center gap-2 p-3.5 sm:px-5 sm:py-3.5 rounded-full active:scale-95 text-white font-bold transition-all transform hover:scale-105 focus:outline-none cursor-pointer"
         style={{
           backgroundColor: "#25D366",
           color: "#ffffff",
@@ -136,12 +127,12 @@ export default function FloatingWhatsApp() {
         }}
         aria-label="تواصل عبر الواتساب"
       >
-        <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+        <span className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 flex h-3.5 w-3.5">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-white"></span>
         </span>
-        <MessageCircle className="w-6 h-6 fill-white" />
-        <span className="text-xs sm:text-sm font-bold tracking-wide">
+        <MessageCircle className="w-6 h-6 fill-white flex-shrink-0" />
+        <span className="hidden sm:inline text-sm font-bold tracking-wide">
           تواصل معنا واتساب
         </span>
       </button>

@@ -16,6 +16,19 @@ import {
 } from "lucide-react";
 
 export default function ReadyVsCustomSection() {
+  const selectSystemAndScroll = (slug: string) => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("mazaya:select-system", { detail: slug }));
+      const url = new URL(window.location.href);
+      url.searchParams.set("system", slug);
+      window.history.replaceState({}, "", `${url.pathname}${url.search}#lead-capture`);
+      const leadEl = document.getElementById("lead-capture");
+      if (leadEl) {
+        leadEl.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
+
   return (
     <section id="ready-vs-custom" className="py-16 lg:py-24 bg-[#F8FAFC] relative overflow-hidden border-b border-slate-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -102,13 +115,14 @@ export default function ReadyVsCustomSection() {
               </div>
             </div>
 
-            <Link
-              href="#lead-capture"
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-slate-100 hover:bg-[#0A507A] active:scale-[0.98] text-slate-800 hover:text-white font-bold text-sm transition-all shadow-xs group"
+            <button
+              type="button"
+              onClick={() => selectSystemAndScroll("mazaya-max")}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-slate-100 hover:bg-[#0A507A] active:scale-[0.98] text-slate-800 hover:text-white font-bold text-sm transition-all shadow-xs group cursor-pointer"
             >
               <span>طلب نسخة تجريبية فورية للبرامج الجاهزة</span>
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            </Link>
+            </button>
           </div>
 
           {/* Card 2: Custom ERP & Tailored Systems (Left side in RTL) - Slides in from Left */}
@@ -174,13 +188,14 @@ export default function ReadyVsCustomSection() {
               </div>
             </div>
 
-            <Link
-              href="#lead-capture"
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#0A507A] hover:bg-[#06324D] active:scale-[0.98] text-white font-bold text-sm transition-all shadow-navy group border border-[#F2C12E]/30"
+            <button
+              type="button"
+              onClick={() => selectSystemAndScroll("custom")}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#0A507A] hover:bg-[#06324D] active:scale-[0.98] text-white font-bold text-sm transition-all shadow-navy group border border-[#F2C12E]/30 cursor-pointer"
             >
               <span>اطلب دراسة ومقايسة لنظامك المخصوص</span>
               <ArrowLeft className="w-4 h-4 text-[#F2C12E] group-hover:-translate-x-1 transition-transform" />
-            </Link>
+            </button>
           </div>
 
         </div>

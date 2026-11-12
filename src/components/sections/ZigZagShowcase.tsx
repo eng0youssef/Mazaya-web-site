@@ -1,11 +1,8 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { 
   CheckCircle2, 
-  ArrowLeft, 
-  ArrowRight,
   Clock, 
   FileSpreadsheet,
   Boxes,
@@ -13,53 +10,66 @@ import {
   ZoomIn,
   ShoppingCart,
   Layers,
-  Sparkles,
   Receipt
 } from "lucide-react";
 import InteractiveScreenHotspots from "@/components/ui/InteractiveScreenHotspots";
 import ImageLightboxModal from "@/components/ui/ImageLightboxModal";
 
 const SLIDES_META = [
-  { id: 0, label: "شاشة الكاشير (POS)", icon: ShoppingCart },
-  { id: 1, label: "كارت الصنف والمخازن", icon: Boxes },
-  { id: 2, label: "كشف حساب الخزينة", icon: Landmark },
+  { id: 0, label: "شاشة الكاشير", icon: ShoppingCart },
+  { id: 1, label: "كارت الصنف", icon: Boxes },
+  { id: 2, label: "كشف الخزينة", icon: Landmark },
 ];
 
 export default function ZigZagShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string; subtitle: string } | null>(null);
-  
+
   const containerRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Smoothly observe which slide is currently in view during finger swipe
+  // Accurately detect which card is centered in the horizontal scroll container (RTL-safe & resize-safe)
+  const updateActiveSlideFromScroll = useCallback(() => {
+    const container = containerRef.current;
+    if (!container || container.clientWidth === 0) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const containerCenter = containerRect.left + containerRect.width / 2;
+
+    let closestIndex = 0;
+    let minDistance = Infinity;
+
+    slideRefs.current.forEach((slide, idx) => {
+      if (!slide) return;
+      const rect = slide.getBoundingClientRect();
+      const slideCenter = rect.left + rect.width / 2;
+      const distance = Math.abs(containerCenter - slideCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = idx;
+      }
+    });
+
+    setActiveIndex(closestIndex);
+  }, []);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = slideRefs.current.findIndex((el) => el === entry.target);
-            if (index !== -1) {
-              setActiveIndex(index);
-            }
-          }
-        });
-      },
-      {
-        root: container,
-        threshold: 0.55,
-      }
-    );
+    const handleScroll = () => {
+      window.requestAnimationFrame(updateActiveSlideFromScroll);
+    };
 
-    slideRefs.current.forEach((slide) => {
-      if (slide) observer.observe(slide);
-    });
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    updateActiveSlideFromScroll();
 
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [updateActiveSlideFromScroll]);
 
   const goToSlide = (idx: number) => {
     const target = slideRefs.current[idx];
@@ -71,14 +81,6 @@ export default function ZigZagShowcase() {
       });
       setActiveIndex(idx);
     }
-  };
-
-  const handlePrev = () => {
-    goToSlide(Math.max(0, activeIndex - 1));
-  };
-
-  const handleNext = () => {
-    goToSlide(Math.min(2, activeIndex + 1));
   };
 
   return (
@@ -123,16 +125,6 @@ export default function ZigZagShowcase() {
                   </span>
                 </div>
               ))}
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <Link
-                href="/systems/mazaya-max"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-sm transition shadow-soft group"
-              >
-                <span>استكشف مواصفات نظام مزايا ماكس</span>
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform text-[#F2C12E]" />
-              </Link>
             </div>
           </div>
 
@@ -208,19 +200,19 @@ export default function ZigZagShowcase() {
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs">
                     <span className="text-[11px] text-slate-500 block">إجمالي الوارد</span>
-                    <span className="text-lg font-bold text-emerald-600 font-mono mt-0.5 block">
+                    <span className="text-lg font-bold text-emerald-600 font-mono tabular-nums mt-0.5 block">
                       +22.00 قطعة
                     </span>
                   </div>
                   <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs">
                     <span className="text-[11px] text-slate-500 block">إجمالي الصادر</span>
-                    <span className="text-lg font-bold text-rose-600 font-mono mt-0.5 block">
+                    <span className="text-lg font-bold text-rose-600 font-mono tabular-nums mt-0.5 block">
                       -2.00 قطعة
                     </span>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#0A507A]/10 border border-[#0A507A]/20 shadow-xs">
                     <span className="text-[11px] text-[#0A507A] font-semibold block">الرصيد الفعلي الحالي</span>
-                    <span className="text-lg font-extrabold text-[#0A507A] font-mono mt-0.5 block">
+                    <span className="text-lg font-extrabold text-[#0A507A] font-mono tabular-nums mt-0.5 block">
                       20.00 قطعة
                     </span>
                   </div>
@@ -372,19 +364,19 @@ export default function ZigZagShowcase() {
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs">
                     <span className="text-[11px] text-slate-500 block">إجمالي الوارد (مدين)</span>
-                    <span className="text-lg font-bold text-emerald-600 font-mono mt-0.5 block">
+                    <span className="text-lg font-bold text-emerald-600 font-mono tabular-nums mt-0.5 block">
                       +1,719.00 ج.م
                     </span>
                   </div>
                   <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs">
                     <span className="text-[11px] text-slate-500 block">إجمالي الصادر (دائن)</span>
-                    <span className="text-lg font-bold text-rose-600 font-mono mt-0.5 block">
+                    <span className="text-lg font-bold text-rose-600 font-mono tabular-nums mt-0.5 block">
                       -645.00 ج.م
                     </span>
                   </div>
                   <div className="p-3 rounded-2xl bg-[#0A507A]/10 border border-[#0A507A]/20 shadow-xs">
                     <span className="text-[11px] text-[#0A507A] font-semibold block">رصيد الخزينة الحالي</span>
-                    <span className="text-lg font-extrabold text-[#0A507A] font-mono mt-0.5 block">
+                    <span className="text-lg font-extrabold text-[#0A507A] font-mono tabular-nums mt-0.5 block">
                       1,074.00 ج.م
                     </span>
                   </div>
@@ -406,9 +398,9 @@ export default function ZigZagShowcase() {
       </div>
 
       {/* ========================================================================================= */}
-      {/* 2. MOBILE VIEW: Authentic Mac/Windows App Mockup Carousel (Clean, Ultra-Modern & High-End) */}
+      {/* 2. MOBILE VIEW: Smooth Horizontal Scroll Track + Synchronized Top Pill Switcher           */}
       {/* ========================================================================================= */}
-      <div className="block lg:hidden max-w-xl mx-auto px-4 space-y-6">
+      <div className="block lg:hidden max-w-xl mx-auto px-4 space-y-5">
         
         {/* Section Mobile Header */}
         <div className="text-center space-y-1.5">
@@ -420,10 +412,6 @@ export default function ZigZagShowcase() {
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
             شاهد شاشات نظام مزايا ماكس عملياً
           </h2>
-
-          <p className="text-slate-500 text-xs leading-relaxed">
-            المس واسحب الكارت أفقياً لاستعراض الشاشات والتقارير:
-          </p>
         </div>
 
         {/* Top Synchronized Pill Switcher */}
@@ -442,14 +430,14 @@ export default function ZigZagShowcase() {
                 aria-selected={isActive}
                 type="button"
                 onClick={() => goToSlide(meta.id)}
-                className={`relative flex items-center justify-center gap-1.5 py-2.5 px-1 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
+                className={`relative flex items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
                   isActive
                     ? "bg-[#0A507A] text-white shadow-md shadow-[#0A507A]/25 border border-[#F2C12E]/40"
                     : "bg-white/80 text-slate-700 hover:bg-white"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#F2C12E]" : "text-[#0A507A]"}`} />
-                <span className="truncate">{meta.label}</span>
+                <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? "text-[#F2C12E]" : "text-[#0A507A]"}`} />
+                <span className="whitespace-nowrap">{meta.label}</span>
                 {isActive && (
                   <span className="absolute bottom-0.5 inset-x-3 h-0.5 bg-[#F2C12E] rounded-full" />
                 )}
@@ -458,7 +446,7 @@ export default function ZigZagShowcase() {
           })}
         </div>
 
-        {/* The Swipeable Cards Track */}
+        {/* The Swipeable Horizontal Scroll Cards Track */}
         <div className="relative -mx-4 px-4 overflow-hidden">
           <div
             ref={containerRef}
@@ -471,10 +459,10 @@ export default function ZigZagShowcase() {
             {/* ================================================================= */}
             <div
               ref={(el) => { slideRefs.current[0] = el; }}
-              className={`w-[90vw] max-w-[420px] flex-shrink-0 snap-center rounded-3xl bg-white p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col justify-between space-y-4 ${
+              className={`w-[88vw] max-w-[400px] flex-shrink-0 snap-center rounded-3xl bg-white p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col justify-between space-y-4 ${
                 activeIndex === 0
                   ? "border-[#0A507A] shadow-xl shadow-slate-900/10 ring-4 ring-[#0A507A]/5 scale-[1.01]"
-                  : "border-slate-200/90 opacity-70 scale-[0.98]"
+                  : "border-slate-200/90 opacity-75 scale-[0.98]"
               }`}
             >
               {/* Card Meta Row */}
@@ -483,7 +471,7 @@ export default function ZigZagShowcase() {
                   <ShoppingCart className="w-3.5 h-3.5 text-[#F2C12E]" />
                   <span>شاشة المبيعات والكاشير</span>
                 </span>
-                <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-mono tabular-nums font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
                   1 / 3
                 </span>
               </div>
@@ -501,17 +489,19 @@ export default function ZigZagShowcase() {
               {/* REAL MAC / WINDOWS OS WINDOW FRAME */}
               <div className="rounded-2xl overflow-hidden border border-slate-700/30 shadow-2xl bg-slate-900">
                 {/* Modern Dark Window Titlebar */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60 select-none">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] shadow-xs inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] shadow-xs inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] shadow-xs inline-block" />
+                <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60 select-none">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-[#FF5F56] inline-block" />
+                      <span className="w-2 h-2 rounded-full bg-[#FFBD2E] inline-block" />
+                      <span className="w-2 h-2 rounded-full bg-[#27C93F] inline-block" />
+                    </div>
+                    <span className="font-bold text-slate-200 text-xs truncate flex items-center gap-1.5">
+                      <Receipt className="w-3.5 h-3.5 text-[#F2C12E] flex-shrink-0" />
+                      <span className="truncate">شاشة الكاشير السريعة</span>
+                    </span>
                   </div>
-                  <span className="font-bold text-slate-200 text-xs truncate max-w-[210px] flex items-center gap-1.5">
-                    <Receipt className="w-3.5 h-3.5 text-[#F2C12E]" />
-                    <span>مزايا ماكس — شاشة الكاشير السريعة</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap flex-shrink-0">
                     استجابة فورية
                   </span>
                 </div>
@@ -557,15 +547,6 @@ export default function ZigZagShowcase() {
                   <span className="truncate">تقفيل وردية وجرد الدرج</span>
                 </div>
               </div>
-
-              {/* CTA Action */}
-              <Link
-                href="/systems/mazaya-max"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-xs shadow-soft transition-all active:scale-[0.98]"
-              >
-                <span>استكشف مواصفات نظام مزايا ماكس</span>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#F2C12E]" />
-              </Link>
             </div>
 
             {/* ================================================================= */}
@@ -573,10 +554,10 @@ export default function ZigZagShowcase() {
             {/* ================================================================= */}
             <div
               ref={(el) => { slideRefs.current[1] = el; }}
-              className={`w-[90vw] max-w-[420px] flex-shrink-0 snap-center rounded-3xl bg-white p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col justify-between space-y-4 ${
+              className={`w-[88vw] max-w-[400px] flex-shrink-0 snap-center rounded-3xl bg-white p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col justify-between space-y-4 ${
                 activeIndex === 1
                   ? "border-[#0A507A] shadow-xl shadow-slate-900/10 ring-4 ring-[#0A507A]/5 scale-[1.01]"
-                  : "border-slate-200/90 opacity-70 scale-[0.98]"
+                  : "border-slate-200/90 opacity-75 scale-[0.98]"
               }`}
             >
               {/* Card Meta Row */}
@@ -585,7 +566,7 @@ export default function ZigZagShowcase() {
                   <Boxes className="w-3.5 h-3.5 text-[#0A507A]" />
                   <span>رقابة وجرد مخازن صارم</span>
                 </span>
-                <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-mono tabular-nums font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
                   2 / 3
                 </span>
               </div>
@@ -603,17 +584,19 @@ export default function ZigZagShowcase() {
               {/* REAL MAC / WINDOWS OS WINDOW FRAME */}
               <div className="rounded-2xl overflow-hidden border border-slate-700/30 shadow-2xl bg-slate-900">
                 {/* Modern Dark Window Titlebar */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60 select-none">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] shadow-xs inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] shadow-xs inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] shadow-xs inline-block" />
+                <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60 select-none">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-[#FF5F56] inline-block" />
+                      <span className="w-2 h-2 rounded-full bg-[#FFBD2E] inline-block" />
+                      <span className="w-2 h-2 rounded-full bg-[#27C93F] inline-block" />
+                    </div>
+                    <span className="font-bold text-slate-200 text-xs truncate flex items-center gap-1.5">
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#F2C12E] flex-shrink-0" />
+                      <span className="truncate">تقرير كارت الصنف</span>
+                    </span>
                   </div>
-                  <span className="font-bold text-slate-200 text-xs truncate max-w-[210px] flex items-center gap-1.5">
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#F2C12E]" />
-                    <span>مزايا ماكس — تقرير كارت الصنف</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap flex-shrink-0">
                     حركة بالثانية
                   </span>
                 </div>
@@ -644,15 +627,15 @@ export default function ZigZagShowcase() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
                   <span className="text-[10px] text-slate-500 block">الوارد</span>
-                  <span className="text-xs font-bold text-emerald-600 font-mono mt-0.5 block">+22 قطعة</span>
+                  <span className="text-xs font-bold text-emerald-600 font-mono tabular-nums mt-0.5 block">+22 قطعة</span>
                 </div>
                 <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
                   <span className="text-[10px] text-slate-500 block">الصادر</span>
-                  <span className="text-xs font-bold text-rose-600 font-mono mt-0.5 block">-2 قطعة</span>
+                  <span className="text-xs font-bold text-rose-600 font-mono tabular-nums mt-0.5 block">-2 قطعة</span>
                 </div>
                 <div className="p-2 rounded-xl bg-[#0A507A]/10 border border-[#0A507A]/20 shadow-2xs">
                   <span className="text-[10px] text-[#0A507A] font-semibold block">الرصيد</span>
-                  <span className="text-xs font-extrabold text-[#0A507A] font-mono mt-0.5 block">20 قطعة</span>
+                  <span className="text-xs font-extrabold text-[#0A507A] font-mono tabular-nums mt-0.5 block">20 قطعة</span>
                 </div>
               </div>
 
@@ -675,15 +658,6 @@ export default function ZigZagShowcase() {
                   <span className="truncate">جرد سنوي ودوري بالباركود</span>
                 </div>
               </div>
-
-              {/* CTA Action */}
-              <Link
-                href="/systems/mazaya-max"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-xs shadow-soft transition-all active:scale-[0.98]"
-              >
-                <span>استكشف موديول المخازن والأصناف</span>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#F2C12E]" />
-              </Link>
             </div>
 
             {/* ================================================================= */}
@@ -691,10 +665,10 @@ export default function ZigZagShowcase() {
             {/* ================================================================= */}
             <div
               ref={(el) => { slideRefs.current[2] = el; }}
-              className={`w-[90vw] max-w-[420px] flex-shrink-0 snap-center rounded-3xl bg-white p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col justify-between space-y-4 ${
+              className={`w-[88vw] max-w-[400px] flex-shrink-0 snap-center rounded-3xl bg-white p-4 sm:p-5 border-2 transition-all duration-300 flex flex-col justify-between space-y-4 ${
                 activeIndex === 2
                   ? "border-[#0A507A] shadow-xl shadow-slate-900/10 ring-4 ring-[#0A507A]/5 scale-[1.01]"
-                  : "border-slate-200/90 opacity-70 scale-[0.98]"
+                  : "border-slate-200/90 opacity-75 scale-[0.98]"
               }`}
             >
               {/* Card Meta Row */}
@@ -703,7 +677,7 @@ export default function ZigZagShowcase() {
                   <Landmark className="w-3.5 h-3.5 text-emerald-600" />
                   <span>الخزينة والحسابات بدون تعقيد</span>
                 </span>
-                <span className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-mono tabular-nums font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
                   3 / 3
                 </span>
               </div>
@@ -721,17 +695,19 @@ export default function ZigZagShowcase() {
               {/* REAL MAC / WINDOWS OS WINDOW FRAME */}
               <div className="rounded-2xl overflow-hidden border border-slate-700/30 shadow-2xl bg-slate-900">
                 {/* Modern Dark Window Titlebar */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60 select-none">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] shadow-xs inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] shadow-xs inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F] shadow-xs inline-block" />
+                <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/60 select-none">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-[#FF5F56] inline-block" />
+                      <span className="w-2 h-2 rounded-full bg-[#FFBD2E] inline-block" />
+                      <span className="w-2 h-2 rounded-full bg-[#27C93F] inline-block" />
+                    </div>
+                    <span className="font-bold text-slate-200 text-xs truncate flex items-center gap-1.5">
+                      <Landmark className="w-3.5 h-3.5 text-[#F2C12E] flex-shrink-0" />
+                      <span className="truncate">كشف حساب الخزينة</span>
+                    </span>
                   </div>
-                  <span className="font-bold text-slate-200 text-xs truncate max-w-[210px] flex items-center gap-1.5">
-                    <Landmark className="w-3.5 h-3.5 text-[#F2C12E]" />
-                    <span>مزايا ماكس — كشف حساب الخزينة</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap flex-shrink-0">
                     تطابق 100%
                   </span>
                 </div>
@@ -762,15 +738,15 @@ export default function ZigZagShowcase() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
                   <span className="text-[10px] text-slate-500 block">الوارد</span>
-                  <span className="text-xs font-bold text-emerald-600 font-mono mt-0.5 block">+1,719 ج.م</span>
+                  <span className="text-xs font-bold text-emerald-600 font-mono tabular-nums mt-0.5 block">+1,719 ج.م</span>
                 </div>
                 <div className="p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
                   <span className="text-[10px] text-slate-500 block">الصادر</span>
-                  <span className="text-xs font-bold text-rose-600 font-mono mt-0.5 block">-645 ج.م</span>
+                  <span className="text-xs font-bold text-rose-600 font-mono tabular-nums mt-0.5 block">-645 ج.م</span>
                 </div>
                 <div className="p-2 rounded-xl bg-[#0A507A]/10 border border-[#0A507A]/20 shadow-2xs">
                   <span className="text-[10px] text-[#0A507A] font-semibold block">الرصيد</span>
-                  <span className="text-xs font-extrabold text-[#0A507A] font-mono mt-0.5 block">1,074 ج.م</span>
+                  <span className="text-xs font-extrabold text-[#0A507A] font-mono tabular-nums mt-0.5 block">1,074 ج.م</span>
                 </div>
               </div>
 
@@ -793,79 +769,9 @@ export default function ZigZagShowcase() {
                   <span className="truncate">قائمة الدخل وصافي الأرباح</span>
                 </div>
               </div>
-
-              {/* CTA Action */}
-              <Link
-                href="/systems/mazaya-max"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0A507A] hover:bg-[#06324D] text-white font-bold text-xs shadow-soft transition-all active:scale-[0.98]"
-              >
-                <span>استكشف موديول الخزينة والحسابات</span>
-                <ArrowLeft className="w-3.5 h-3.5 text-[#F2C12E]" />
-              </Link>
             </div>
 
           </div>
-        </div>
-
-        {/* Carousel Bottom Controls: Prev Arrow + Dots/Progress + Next Arrow */}
-        <div className="flex items-center justify-between px-2 pt-1">
-          
-          {/* Previous Slide Button */}
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={activeIndex === 0}
-            aria-label="الشاشة السابقة"
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-              activeIndex === 0
-                ? "bg-slate-100 text-slate-300 cursor-not-allowed"
-                : "bg-white text-slate-800 border-2 border-slate-200 hover:border-slate-300 active:scale-95 shadow-xs"
-            }`}
-          >
-            <ArrowRight className="w-4 h-4" />
-          </button>
-
-          {/* Dots Indicator with Interactive Direct Jump */}
-          <div className="flex items-center gap-2 bg-slate-100/90 px-3 py-2 rounded-full border border-slate-200/80 shadow-2xs">
-            {[0, 1, 2].map((idx) => {
-              const isActive = activeIndex === idx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => goToSlide(idx)}
-                  aria-label={`انتقل للشاشة ${idx + 1}`}
-                  className={`transition-all duration-300 rounded-full cursor-pointer ${
-                    isActive
-                      ? "w-8 h-2.5 bg-[#0A507A] shadow-xs"
-                      : "w-2.5 h-2.5 bg-slate-300 hover:bg-slate-400"
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          {/* Next Slide Button */}
-          <button
-            type="button"
-            onClick={handleNext}
-            disabled={activeIndex === 2}
-            aria-label="الشاشة التالية"
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-              activeIndex === 2
-                ? "bg-slate-100 text-slate-300 cursor-not-allowed"
-                : "bg-[#0A507A] text-white hover:bg-[#06324D] active:scale-95 shadow-soft border border-[#F2C12E]/40"
-            }`}
-          >
-            <ArrowLeft className="w-4 h-4 text-[#F2C12E]" />
-          </button>
-        </div>
-
-        {/* Subtle Visual Gesture Hint */}
-        <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500 select-none">
-          <span className="inline-block animate-pulse">👈</span>
-          <span>اسحب الشاشة بإصبعك للتنقل بين الكروت</span>
-          <span className="inline-block animate-pulse">👉</span>
         </div>
 
       </div>
