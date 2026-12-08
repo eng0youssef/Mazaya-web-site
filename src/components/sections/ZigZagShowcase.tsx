@@ -101,9 +101,9 @@ export default function ZigZagShowcase() {
               <span>دقة متناهية في تسجيل الفواتير</span>
             </div>
 
-            <h3 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">
               كاشير سريع ميعطلش شغلك في وقت الزحمة وطوابير الزباين
-            </h3>
+            </h2>
 
             <p className="text-slate-600 text-base leading-relaxed">
               مهما كان ضغط الشغل وعدد العملاء أمام الكاشير، شاشة البيع في مزايا بتستجيب في أجزاء من الثانية. امسح الباركود، حط الكمية، واطبع الإيصال بضغطة زر واحدة بدون أي تهنيج أو بطء.
@@ -172,6 +172,8 @@ export default function ZigZagShowcase() {
                   <img
                     src="/screenshots/mazaya-item-card-report.png"
                     alt="تقرير كارت الصنف في مزايا ماكس"
+                    width={791}
+                    height={351}
                     className="w-full h-auto block rounded-xl select-none group-hover/zoom:scale-[1.01] transition-transform duration-200"
                     loading="lazy"
                     decoding="async"
@@ -236,9 +238,9 @@ export default function ZigZagShowcase() {
               <span>اعرف كل حركات الصنف</span>
             </div>
 
-            <h3 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">
               سيطرة كاملة على مخازنك ومعرفة الصادر و الوارد بكل سهولة
-            </h3>
+            </h2>
 
             <p className="text-slate-600 text-base leading-relaxed">
               المخزن هو رأس مالك الحقيقي؛ مع سيستم مزايا ماكس هتعرف حركة كل صنف بالتفصيل، الرصيد الفعلي في كل فرع، وتكلفة الشراء الفعلية عشان تحافظ على فلوسك وكمان تعرف متوسط التكلفة.
@@ -275,9 +277,9 @@ export default function ZigZagShowcase() {
               <span>الخزينة والحسابات بدون تعقيد</span>
             </div>
 
-            <h3 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">
               حساباتك وخزينتك في أمان تام من غير أي تعقيد محاسبي
-            </h3>
+            </h2>
 
             <p className="text-slate-600 text-base leading-relaxed">
               مش لازم تكون خريج تجارة عشان تفهم حساباتك؛ سجل المصروفات والإيرادات اليومية والبرنامج يديلك صافي أرباحك الحقيقية، كشوف حسابات العملاء والموردين، وحركة الخزينة والبنوك.
@@ -336,6 +338,8 @@ export default function ZigZagShowcase() {
                   <img
                     src="/screenshots/mazaya-treasury-report.png"
                     alt="تقرير كشف حساب الخزينة في مزايا ماكس"
+                    width={1024}
+                    height={345}
                     className="w-full h-auto block rounded-xl select-none group-hover/zoom:scale-[1.01] transition-transform duration-200"
                     loading="lazy"
                     decoding="async"
@@ -518,6 +522,8 @@ export default function ZigZagShowcase() {
                   <img
                     src="/screenshots/mazaya-pos-invoice.png"
                     alt="شاشة فاتورة المبيعات في نظام مزايا ماكس"
+                    width={1006}
+                    height={622}
                     className="w-full h-auto block select-none group-hover:scale-[1.01] transition-transform duration-200"
                     loading="lazy"
                   />
@@ -613,6 +619,8 @@ export default function ZigZagShowcase() {
                   <img
                     src="/screenshots/mazaya-item-card-report.png"
                     alt="تقرير كارت الصنف التفصيلي في نظام مزايا ماكس"
+                    width={791}
+                    height={351}
                     className="w-full h-auto block select-none group-hover:scale-[1.01] transition-transform duration-200"
                     loading="lazy"
                   />
@@ -724,6 +732,8 @@ export default function ZigZagShowcase() {
                   <img
                     src="/screenshots/mazaya-treasury-report.png"
                     alt="تقرير كشف حساب الخزينة في نظام مزايا ماكس"
+                    width={1024}
+                    height={345}
                     className="w-full h-auto block select-none group-hover:scale-[1.01] transition-transform duration-200"
                     loading="lazy"
                   />

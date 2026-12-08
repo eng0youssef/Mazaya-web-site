@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import MicrosoftClarity from "@/components/MicrosoftClarity";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { SITE_URL, SITE_CONFIG } from "@/lib/site-config";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -24,13 +25,17 @@ export const viewport: Viewport = {
   themeColor: "#0A507A",
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mazaya-max.vercel.app";
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "مزايا للبرمجيات | أنظمة الكاشير وإدارة المخازن والـ ERP المتكاملة",
-  applicationName: "مزايا للبرمجيات",
-  description: "المنظومة البرمجية المتكاملة لإدارة المبيعات، المخازن، الخزينة، الحسابات العامة، والفاتورة والإيصال الإلكتروني في مصر والوطن العربي. برامج جاهزة للتشغيل الفوري مع إمكانية تفصيل وبرمجة أنظمة مخصصة ودعم فني مباشر.",
+  title: {
+    default: "مزايا للبرمجيات | أنظمة الكاشير وإدارة المخازن والـ ERP المتكاملة",
+    template: "%s | شركة مزايا للبرمجيات",
+  },
+  applicationName: SITE_CONFIG.name,
+  description:
+    "المنظومة البرمجية المتكاملة لإدارة المبيعات، المخازن، الخزينة، الحسابات العامة، والفاتورة والإيصال الإلكتروني في مصر والوطن العربي. برامج جاهزة للتشغيل الفوري مع إمكانية تفصيل وبرمجة أنظمة مخصصة ودعم فني مباشر.",
   icons: {
     icon: [
       { url: "/favicon-circle.png?v=3", type: "image/png" },
@@ -38,7 +43,7 @@ export const metadata: Metadata = {
       { url: "/favicon.ico?v=3" },
     ],
     shortcut: "/favicon-circle.png?v=3",
-    apple: "/favicon-circle.png?v=3",
+    apple: "/apple-touch-icon.png?v=3",
   },
   keywords: [
     "شركة مزايا للبرمجيات",
@@ -53,7 +58,6 @@ export const metadata: Metadata = {
     "برنامج الفاتورة الإلكترونية مصلحة الضرائب المصرية",
     "برنامج ERP للمصانع والشركات",
     "برنامج حسابات للمحلات",
-    "تحميل برنامج كاشير مجاني",
     "برنامج مبيعات ومشتريات",
     "شاشات كاشير سريعة بالباركود",
     "كارت الصنف وجرد المخازن",
@@ -74,10 +78,8 @@ export const metadata: Metadata = {
     "مزايا ريلتي",
     "هيئة الزكاة والضريبة والجمارك ZATCA",
   ],
-  authors: [{ name: "مزايا للبرمجيات" }],
-  verification: {
-    google: "google0d638f691c48868a",
-  },
+  authors: [{ name: SITE_CONFIG.name, url: SITE_URL }],
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
   robots: {
     index: true,
     follow: true,
@@ -91,102 +93,84 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "مزايا للبرمجيات | أنظمة الكاشير وإدارة المخازن والـ ERP المتكاملة",
-    description: "المنظومة البرمجية المتكاملة لإدارة المبيعات، المخازن، الخزينة، والحسابات العامة. برامج جاهزة فوراً ومتوافقة مع الفاتورة الإلكترونية وهيئة الزكاة ZATCA.",
+    description:
+      "المنظومة البرمجية المتكاملة لإدارة المبيعات، المخازن، الخزينة، والحسابات العامة. برامج جاهزة فوراً ومتوافقة مع الفاتورة الإلكترونية وهيئة الزكاة ZATCA.",
     url: SITE_URL,
-    siteName: "مزايا للبرمجيات",
-    locale: "ar_EG",
+    siteName: SITE_CONFIG.name,
+    locale: SITE_CONFIG.locale,
+    alternateLocale: SITE_CONFIG.alternateLocales,
     type: "website",
     images: [
       {
-        url: "/logo.png",
+        url: SITE_CONFIG.ogImage,
         width: 1200,
         height: 630,
-        alt: "مزايا للبرمجيات — برامج كاشير ومخازن وحسابات ERP",
+        alt: "شركة مزايا للبرمجيات — أنظمة الكاشير والمخازن وحسابات ERP",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "مزايا للبرمجيات | أنظمة الكاشير وإدارة المخازن والـ ERP المتكاملة",
-    description: "المنظومة البرمجية المتكاملة لإدارة المبيعات والمخازن والـ ERP في مصر والسعودية.",
-    images: ["/logo.png"],
-  },
-  alternates: {
-    canonical: SITE_URL,
+    description:
+      "المنظومة البرمجية المتكاملة لإدارة المبيعات والمخازن والـ ERP في مصر والسعودية.",
+    images: [SITE_CONFIG.ogImage],
   },
 };
 
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "مزايا للبرمجيات",
-  "alternateName": ["Mazaya Max", "مزايا ماكس", "شركة مزايا للبرمجيات"],
-  "url": "https://mazaya-max.vercel.app/"
-};
-
-const jsonLd = {
+const siteGraphJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_CONFIG.name,
+      alternateName: SITE_CONFIG.alternateNames,
+      url: `${SITE_URL}/`,
+      inLanguage: "ar",
+      publisher: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+    },
+    {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      "name": "شركة مزايا للبرمجيات",
-      "alternateName": "Mazaya for programming",
-      "url": SITE_URL,
-      "logo": `${SITE_URL}/logo-clean.png`,
-      "description": "حلول برمجيات الكاشير، وإدارة المخازن، والأنظمة المحاسبية والـ ERP المتكاملة في مصر والمملكة العربية السعودية.",
-      "telephone": "+201000503370",
-      "email": "info@mazaya-soft.com",
-      "priceRange": "$$",
-      "address": {
-        "@type": "PostalAddress",
-        "addressCountry": "EG",
-        "addressRegion": "Cairo",
-        "description": "جمهورية مصر العربية والمملكة العربية السعودية"
+      name: SITE_CONFIG.legalName,
+      alternateName: "Mazaya for programming",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}${SITE_CONFIG.logo}`,
       },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-          "opens": "10:00",
-          "closes": "19:00"
-        }
-      ],
-      "contactPoint": [
+      image: `${SITE_URL}${SITE_CONFIG.ogImage}`,
+      description:
+        "حلول برمجيات الكاشير، وإدارة المخازن، والأنظمة المحاسبية والـ ERP المتكاملة في مصر والمملكة العربية السعودية.",
+      telephone: "+201000503370",
+      sameAs: SITE_CONFIG.sameAs,
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "EG",
+        addressRegion: "Cairo",
+      },
+      areaServed: ["EG", "SA"],
+      contactPoint: [
         {
           "@type": "ContactPoint",
-          "telephone": "+201000503370",
-          "contactType": "sales",
-          "areaServed": ["EG", "SA"],
-          "availableLanguage": ["Arabic", "English"]
+          telephone: "+201000503370",
+          contactType: "sales",
+          areaServed: ["EG", "SA"],
+          availableLanguage: ["Arabic", "English"],
         },
         {
           "@type": "ContactPoint",
-          "telephone": "+201026535655",
-          "contactType": "technical support",
-          "areaServed": ["EG", "SA"],
-          "availableLanguage": ["Arabic", "English"]
-        }
-      ]
+          telephone: "+201026535655",
+          contactType: "technical support",
+          areaServed: ["EG", "SA"],
+          availableLanguage: ["Arabic", "English"],
+        },
+      ],
     },
-    {
-      "@type": "SoftwareApplication",
-      "name": "مزايا ماكس ERP",
-      "operatingSystem": "Windows 10, Windows 11, Windows Server",
-      "applicationCategory": "BusinessApplication",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EGP",
-        "description": "نسخة تجريبية وديمو مجاني"
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "120"
-      }
-    }
-  ]
+  ],
 };
 
 export default function RootLayout({
@@ -199,15 +183,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={ibmPlexArabic.variable}>
       <head>
-        <meta property="og:site_name" content="مزايا للبرمجيات" />
-        <meta name="application-name" content="مزايا للبرمجيات" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteGraphJsonLd) }}
         />
       </head>
       <body className="min-h-screen bg-[#F8FAFC] text-slate-900 font-arabic selection:bg-[#F2C12E]/30 selection:text-[#0A507A] flex flex-col antialiased">

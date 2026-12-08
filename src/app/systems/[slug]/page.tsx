@@ -9,6 +9,8 @@ import {
   VideoTutorial
 } from "@/data/mazaya-data";
 import SystemRelatedVideos from "@/components/sections/SystemRelatedVideos";
+import SystemFaqSection from "@/components/sections/SystemFaqSection";
+import { SITE_URL, SITE_CONFIG } from "@/lib/site-config";
 import { 
   ArrowLeft, 
   CheckCircle2, 
@@ -71,57 +73,52 @@ export async function generateStaticParams() {
   }));
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://mazaya-max.vercel.app";
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const module = SYSTEM_MODULES.find((m) => m.slug === params.slug);
-  if (!module) return { title: "النظام غير موجود | شركة مزايا للبرمجيات" };
+  if (!module) {
+    return {
+      title: "النظام غير موجود",
+      robots: { index: false, follow: false },
+    };
+  }
 
   const pageUrl = `${SITE_URL}/systems/${module.slug}`;
-  const title = `${module.title} — ${module.badge} | شركة مزايا للبرمجيات`;
-  const description = `${module.heroSubtitle} نظام محاسبي وإداري متكامل ومجرب للتشغيل الفوري من شركة مزايا للبرمجيات.`;
+  const fullTitle = `${module.seoTitle} | ${SITE_CONFIG.legalName}`;
 
   return {
-    title,
-    description,
-    keywords: [
-      module.title,
-      module.badge,
-      "شركة مزايا للبرمجيات",
-      "برنامج كاشير مزايا",
-      "برامج حسابات ومخازن",
-      "الفاتورة الإلكترونية",
-      "برنامج ERP",
-    ],
+    title: module.seoTitle,
+    description: module.seoDescription,
+    keywords: module.seoKeywords,
     alternates: {
       canonical: pageUrl,
     },
     openGraph: {
-      title,
-      description,
+      title: fullTitle,
+      description: module.seoDescription,
       url: pageUrl,
-      siteName: "مزايا للبرمجيات",
-      locale: "ar_EG",
+      siteName: SITE_CONFIG.name,
+      locale: SITE_CONFIG.locale,
+      alternateLocale: SITE_CONFIG.alternateLocales,
       type: "website",
       images: [
         {
-          url: "/logo.png",
+          url: SITE_CONFIG.ogImage,
           width: 1200,
           height: 630,
-          alt: `${module.title} | شركة مزايا للبرمجيات`,
+          alt: `${module.title} | ${SITE_CONFIG.legalName}`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
-      images: ["/logo.png"],
+      title: fullTitle,
+      description: module.seoDescription,
+      images: [SITE_CONFIG.ogImage],
     },
     icons: {
       icon: "/favicon-circle.png?v=3",
       shortcut: "/favicon-circle.png?v=3",
-      apple: "/favicon-circle.png?v=3",
+      apple: "/apple-touch-icon.png?v=3",
     },
   };
 }
@@ -200,60 +197,81 @@ export default function SystemDetailPage({ params }: PageProps) {
         .filter((v): v is VideoTutorial => Boolean(v))
     : [];
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "الرئيسية",
-        "item": SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "الأنظمة المتخصصة",
-        "item": `${SITE_URL}/#systems`,
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": currentModule.title,
-        "item": `${SITE_URL}/systems/${currentModule.slug}`,
-      },
-    ],
-  };
+  const otherModules = SYSTEM_MODULES.filter((m) => m.slug !== currentModule.slug);
 
-  const softwareJsonLd = {
+  const operatingSystem =
+    currentModule.slug === "mazaya-max" || currentModule.slug === "mazaya-resorts"
+      ? "Windows 10, Windows 11, Windows Server, Android"
+      : "Windows 10, Windows 11, Windows Server";
+
+  const systemGraphJsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": `${currentModule.title} - شركة مزايا للبرمجيات`,
-    "description": currentModule.heroSubtitle,
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Windows 10, Windows 11, Windows Server",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "EGP",
-      "description": "نسخة تجريبية وديمو مجاني",
-    },
-    "provider": {
-      "@type": "Organization",
-      "name": "شركة مزايا للبرمجيات",
-      "url": SITE_URL,
-    },
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "الرئيسية",
+            item: SITE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "الأنظمة المتخصصة",
+            item: `${SITE_URL}/#systems`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: currentModule.title,
+            item: `${SITE_URL}/systems/${currentModule.slug}`,
+          },
+        ],
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: `${currentModule.title} - ${SITE_CONFIG.legalName}`,
+        description: currentModule.seoDescription,
+        url: `${SITE_URL}/systems/${currentModule.slug}`,
+        image: `${SITE_URL}${SITE_CONFIG.ogImage}`,
+        applicationCategory: "BusinessApplication",
+        operatingSystem,
+        featureList: currentModule.keyBenefits,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "EGP",
+          description: "نسخة تجريبية وديمو مجاني",
+        },
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+      },
+      ...(currentModule.faqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: currentModule.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: faq.answer,
+                },
+              })),
+            },
+          ]
+        : []),
+    ],
   };
 
   return (
     <div className="w-full bg-[#F8FAFC]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(systemGraphJsonLd) }}
       />
       
       {/* Breadcrumb Navigation */}
@@ -329,10 +347,10 @@ export default function SystemDetailPage({ params }: PageProps) {
             {/* Left Highlights Card */}
             <div data-aos="fade-up" data-aos-delay="150" className="lg:col-span-5">
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl space-y-4">
-                <h3 className="font-bold text-base text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
+                <h2 className="font-bold text-base text-slate-900 pb-3 border-b border-slate-100 flex items-center justify-between">
                   <span>أبرز مزايا التشغيل لنظام {currentModule.title}</span>
                   <Sparkles className="w-4 h-4 text-[#F2C12E]" />
-                </h3>
+                </h2>
 
                 <ul className="space-y-3 text-xs sm:text-sm text-slate-700">
                   {currentModule.keyBenefits.map((benefit, i) => (
@@ -502,6 +520,8 @@ export default function SystemDetailPage({ params }: PageProps) {
                     <img
                       src="/screenshots/mazaya-mobile-app.jpg"
                       alt="شاشة تطبيق مزايا ماكس للموبايل"
+                      width={540}
+                      height={1031}
                       className="w-full h-auto block select-none rounded-[30px]"
                       loading="eager"
                       decoding="async"
@@ -521,6 +541,12 @@ export default function SystemDetailPage({ params }: PageProps) {
         </section>
       )}
 
+      {/* Per-System FAQs (SEO & Rich Snippets) */}
+      <SystemFaqSection
+        moduleTitle={currentModule.title}
+        faqs={currentModule.faqs}
+      />
+
       {/* Related Video Tutorials (Interactive with modal) */}
       <SystemRelatedVideos
         moduleTitle={currentModule.title}
@@ -528,12 +554,66 @@ export default function SystemDetailPage({ params }: PageProps) {
         videos={relatedVideos}
       />
 
+      {/* Internal Linking to Other Mazaya Systems */}
+      <section className="py-14 bg-[#F8FAFC] border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                استكشف أنظمة مزايا المتخصصة الأخرى
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                حلول برمجية متكاملة مصممة لكل نشاط تجاري وصناعي في مصر والسعودية.
+              </p>
+            </div>
+            <Link
+              href="/#systems"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A507A] hover:underline"
+            >
+              <span>عرض كافة الأنظمة</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {otherModules.map((mod) => (
+              <Link
+                key={mod.id}
+                href={`/systems/${mod.slug}`}
+                className="group bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-[#0A507A]/40 shadow-soft hover:shadow-md transition-all flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="text-[11px] font-mono font-bold text-[#0A507A] bg-[#0A507A]/10 px-2 py-0.5 rounded-md">
+                      {mod.number}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-500 truncate">
+                      {mod.badge}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-sm text-slate-900 group-hover:text-[#0A507A] transition-colors">
+                    {mod.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                    {mod.shortDesc}
+                  </p>
+                </div>
+                <div className="flex items-center justify-end gap-1 text-xs font-bold text-[#0A507A]">
+                  <span>تفاصيل النظام</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Module CTA Banner */}
       <section className="py-14 bg-gradient-to-r from-[#0A507A] to-[#06324D] text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h3 className="text-2xl sm:text-3xl font-bold">
+          <h2 className="text-2xl sm:text-3xl font-bold">
             جاهز لتشغيل نظام {currentModule.title} في شركتك أو مشروعك؟
-          </h3>
+          </h2>
           <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed">
             تواصل معنا اليوم وسيقوم مهندس مزايا بتثبيت النسخة التجريبية وتدريب فريق عملك بالكامل دون أي رسوم مسبقة.
           </p>

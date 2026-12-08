@@ -5,15 +5,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { 
   PhoneCall, 
-  Mail, 
   MapPin, 
   Clock, 
   ShieldCheck, 
   ArrowLeft,
   Download,
-  Youtube
+  Youtube,
+  Facebook
 } from "lucide-react";
 import { SYSTEM_MODULES, COMPANY_INFO } from "@/data/mazaya-data";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function Footer() {
   return (
@@ -53,13 +54,36 @@ export default function Footer() {
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>متوافق ومعتمد مع منظومة الفاتورة الإلكترونية في السعودية (ZATCA)</span>
             </div>
+
+            <div className="pt-1 flex items-center gap-2.5">
+              <a
+                href={SITE_CONFIG.social.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="قناة شركة مزايا للبرمجيات على يوتيوب"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-700 hover:text-rose-700 text-xs font-semibold transition"
+              >
+                <Youtube className="w-4 h-4 text-rose-600" />
+                <span>يوتيوب</span>
+              </a>
+              <a
+                href={SITE_CONFIG.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="صفحة شركة مزايا للبرمجيات على فيسبوك"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-200 text-slate-700 hover:text-[#0A507A] text-xs font-semibold transition"
+              >
+                <Facebook className="w-4 h-4 text-[#1877F2]" />
+                <span>فيسبوك</span>
+              </a>
+            </div>
           </div>
 
           {/* Quick System Links (4 cols) */}
           <div className="lg:col-span-4 space-y-3">
-            <h4 className="font-bold text-sm text-slate-900 border-s-2 border-[#0A507A] ps-2.5">
+            <h3 className="font-bold text-sm text-slate-900 border-s-2 border-[#0A507A] ps-2.5">
               الأنظمة والموديولات
-            </h4>
+            </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {SYSTEM_MODULES.map((module) => (
                 <Link
@@ -89,9 +113,9 @@ export default function Footer() {
 
           {/* Contact & Support (4 cols) */}
           <div className="lg:col-span-4 space-y-3">
-            <h4 className="font-bold text-sm text-slate-900 border-s-2 border-[#0A507A] ps-2.5">
+            <h3 className="font-bold text-sm text-slate-900 border-s-2 border-[#0A507A] ps-2.5">
               التواصل والدعم الفني المباشر
-            </h4>
+            </h3>
 
             <ul className="space-y-2.5 text-xs text-slate-600">
               <li className="flex items-start gap-2.5">

@@ -26,9 +26,9 @@ export default function SystemRelatedVideos({
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
           <div>
-            <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
               شروحات فيديو لكيفية استخدام {moduleTitle}
-            </h3>
+            </h2>
             <p className="text-xs sm:text-sm text-slate-500">
               فيديوهات توضيحية لتدريب فريق عملك على تشغيل السيستم بكل بساطة.
             </p>
@@ -71,9 +71,9 @@ export default function SystemRelatedVideos({
 
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
                   <div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#0A507A] transition-colors line-clamp-2">
+                    <h3 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#0A507A] transition-colors line-clamp-2">
                       {video.title}
-                    </h4>
+                    </h3>
                     <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">
                       {video.description}
                     </p>
@@ -91,9 +91,9 @@ export default function SystemRelatedVideos({
             <div className="w-12 h-12 rounded-2xl bg-white text-[#0A507A] flex items-center justify-center mx-auto shadow-soft">
               <Play className="w-6 h-6 text-[#F2C12E]" />
             </div>
-            <h4 className="font-bold text-base sm:text-lg text-slate-800">
+            <h3 className="font-bold text-base sm:text-lg text-slate-800">
               شروحات فيديو نظام {moduleTitle} جاري تجهيزها وتسجيلها حالياً
-            </h4>
+            </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
               مهندسو الدعم الفني في مزايا جاهزون لتقديم جلسة تدريب وشرح مباشر (عن بُعد أو حضورياً) لك ولموظفيك لمعاينة النظام وتجربته فورياً.
             </p>

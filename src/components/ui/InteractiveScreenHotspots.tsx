@@ -136,6 +136,8 @@ export default function InteractiveScreenHotspots() {
             <img
               src="/screenshots/mazaya-pos-invoice.png"
               alt="شاشة فاتورة المبيعات — نظام مزايا ماكس"
+              width={1006}
+              height={622}
               className="w-full h-auto block select-none rounded-xl group-hover/pos:scale-[1.005] transition-transform duration-200"
               loading="lazy"
               decoding="async"

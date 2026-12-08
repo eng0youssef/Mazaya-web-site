@@ -22,6 +22,7 @@ import {
   VideoCategory 
 } from "@/data/mazaya-data";
 import VideoModal from "@/components/ui/VideoModal";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function VideoAcademySection() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -57,9 +58,9 @@ export default function VideoAcademySection() {
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
             اتفرج على السيستم بنفسك — مكتبة شروحات فيديو تفصيلية
-          </h2>
+          </h1>
 
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
             مش بنسيبك لوحدك بعد الشراء؛ جهزنالك مكتبة فيديو كاملة مقسمة لكل شاشة وخطوة في <strong>مزايا ماكس</strong> ونظام <strong>مزايا جيم</strong> عشان تدرب نفسك وموظفينك بكل سهولة.
@@ -80,7 +81,7 @@ export default function VideoAcademySection() {
           </div>
 
           <a
-            href="https://youtube.com/playlist?list=PLWpefE81eeVnRxdyuefLwACAH4bdOhXX6"
+            href={SITE_CONFIG.social.youtubePlaylist}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition shadow-soft flex-shrink-0"
@@ -126,7 +127,7 @@ export default function VideoAcademySection() {
         {filteredVideos.length === 0 ? (
           <div className="py-16 text-center space-y-3">
             <FolderOpen className="w-12 h-12 text-slate-300 mx-auto" />
-            <h4 className="font-bold text-slate-700">لم يتم العثور على فيديوهات مطابقة</h4>
+            <h2 className="font-bold text-slate-700">لم يتم العثور على فيديوهات مطابقة</h2>
             <p className="text-xs text-slate-500">جرب البحث بكلمة أخرى أو اختر تصنيفاً مختلفاً.</p>
           </div>
         ) : (

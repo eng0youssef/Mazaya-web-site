@@ -34,11 +34,7 @@ export default function HeroSection() {
         <div className="flex flex-col items-center text-center space-y-7">
 
           {/* H1 Heading */}
-          <h1 
-            data-aos="fade-up"
-            data-aos-delay="100"
-            className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 leading-[1.25] tracking-tight max-w-4xl"
-          >
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 leading-[1.25] tracking-tight max-w-4xl">
             <span className="block text-xl sm:text-3xl md:text-4xl font-black text-[#0A507A] mb-3">
               شركة مزايا للبرمجيات
             </span>
@@ -53,20 +49,12 @@ export default function HeroSection() {
           </h1>
 
           {/* Subtitle */}
-          <p 
-            data-aos="fade-up"
-            data-aos-delay="150"
-            className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed max-w-3xl"
-          >
+          <p className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed max-w-3xl">
             بنقدملك أقوى برامج الكاشير والمخازن والحسابات والأنظمة المتخصصة الجاهزة للشغل فوراً، مع إمكانية تفصيل وبرمجة أنظمة مخصوصة (Custom ERP) على مقاس دورة العمل في شركتك أو مصنعك، مع دعم فني معاك خطوة بخطوة وشروحات فيديو لكل تفصيلة.
           </p>
 
           {/* Dual Call To Actions */}
-          <div 
-            data-aos="fade-up"
-            data-aos-delay="200"
-            className="flex flex-wrap items-center justify-center gap-4 pt-2 w-full sm:w-auto"
-          >
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2 w-full sm:w-auto">
             <Link
               href="#lead-capture"
               className="relative overflow-hidden group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-[#0A507A] hover:bg-[#06324D] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-navy hover:shadow-lg transition-all transform hover:-translate-y-0.5 border border-[#F2C12E]/40"
